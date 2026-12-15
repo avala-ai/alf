@@ -13,7 +13,7 @@ npm start          # http://localhost:3000/
 npm run build      # static output in website/build/, which is not committed
 ```
 
-Node 20 or newer. The site is self-contained — it is not a workspace of anything, so there is no
+Node 20.19 or newer. The site is self-contained — it is not a workspace of anything, so there is no
 root install step, and it does not interact with the Bun setup under `typescript/`.
 
 The build fails on a broken internal link rather than publishing one, so a renamed or moved page
