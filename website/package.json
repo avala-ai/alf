@@ -33,7 +33,7 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=20.19.0"
   },
   "//overrides": "Security fixes outside Docusaurus dependency ranges. Each entry is a floor at the first patched release; tests/image-size.test.cjs keeps the image-size parser hang from returning.",
   "overrides": {
