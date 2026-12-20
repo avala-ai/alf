@@ -338,9 +338,10 @@ jobs:
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: "3.14.3"
+      # Node 22 rejects the exception references in Dart 3.14's Wasm output.
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Version matches the tag
         run: |

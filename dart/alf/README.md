@@ -51,7 +51,7 @@ function exists to avoid.
 The same synthetic v3 checks execute on the VM, JavaScript and WebAssembly. They cover raw and gzip
 round trips, precision and error bounds, frame conventions and quaternion metadata, invalid-return
 index preservation across companion channels, and existing malformed-input refusals. They also
-verify that the default writer remains v1 float16. Run from this package directory with Node 22:
+verify that the default writer remains v1 float16. Run from this package directory with Node 24.
 
 ```sh
 dart pub get
