@@ -22,7 +22,7 @@ wrong in one of them.
 Two distinctions it makes that are worth understanding before reading it:
 
 **An implementation parses the format**, so it owes the shared conformance suite a passing run.
-All four format-owned SDKs — Python, Dart, TypeScript and Rust — are through that gate at 117/117.
+All four format-owned SDKs — Python, Dart, TypeScript and Rust — are through that gate at 120/120.
 
 **A consumer reads ALF files but delegates the parsing**, so running the suite against it would only
 re-test the implementation underneath. What a consumer owes is proof that it _delegates_: the check

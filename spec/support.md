@@ -34,11 +34,11 @@ Evidence behind every check:
 | Gate                                     | Python   | Dart                      | TypeScript                          | Rust                                              |
 | ---------------------------------------- | -------- | ------------------------- | ----------------------------------- | ------------------------------------------------- |
 | Unit/regression suite                    | CI-gated | CI-gated                  | CI-gated                            | CI-gated                                          |
-| Shared reader conformance                | 117/117  | 117/117                   | 117/117                             | 117/117                                           |
+| Shared reader conformance                | 120/120  | 120/120                   | 120/120                             | 120/120                                           |
 | Writer variants decoded by all four SDKs | 45/45    | 45/45                     | 45/45                               | n/a — reader only                                 |
 | Runtime portability                      | n/a      | VM, JS and Wasm execution | Bun 1.2.14 + 1.3.11; Node ESM smoke | Wasm compile + executed count and geometry checks |
 
-The 117 reader cases are 45 valid variants and 72 one-rule invalid variants.
+The 120 reader cases are 45 valid variants and 75 one-rule invalid variants.
 The 45 writer variants cover every channel, both geometry codecs, both label
 layouts, both v3 frame conventions, and gzip zero padding. Each of the three
 writers is checked by all four readers, for 540 writer/reader checks in total.

@@ -23,7 +23,7 @@ python3 tests/conformance/run.py                # score the reference runner
 python3 tests/conformance/run.py --runner "dart run dart/conformance/bin/conformance.dart"
 ```
 
-The current corpus has 117 cases: 45 valid channel/layout/transport variants and 72 one-rule invalid variants.
+The current corpus has 120 cases: 45 valid channel/layout/transport variants and 75 one-rule invalid variants.
 It covers every channel, both `.all`
 layouts, both `.alp` geometry codecs, version/channel direction mismatches,
 gzip zero padding, `.alp` anchor application metadata, and `.alx` mapping

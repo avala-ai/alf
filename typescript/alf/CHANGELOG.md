@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Report invalid Huffman codes, mismatched stored lengths and reserved
+  DEFLATE blocks as `gzip-malformed`, matching the shared corrupt-member
+  cases. These inputs were already rejected as `gzip-invalid`.
+
 ## 0.1.0
 
 - Version 3 `.alp` requires `_frame_convention`, and `writeAlp` gains

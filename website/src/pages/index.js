@@ -57,7 +57,7 @@ const properties = [
   },
   {
     title: "One format, four implementations",
-    body: "Python, Dart, TypeScript and Rust are held to one shared corpus of 117 cases — 45 valid variants and 72 that each break exactly one rule and name the refusal it must produce.",
+    body: "Python, Dart, TypeScript and Rust are held to one shared corpus of 120 cases — 45 valid variants and 75 that each break exactly one rule and name the refusal it must produce.",
   },
 ];
 

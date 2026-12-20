@@ -843,7 +843,7 @@ def test_generate_verify_materializes_fixtures_after_proving_oracle(tmp_path, mo
     assert generator.main() == 0
     assert {path.relative_to(tmp_path): path.read_bytes() for path in tmp_path.rglob("*.json")} == before
     assert len(list(tmp_path.glob("*.gz"))) == 45
-    assert len(list((tmp_path / "invalid").glob("*.bin"))) == 72
+    assert len(list((tmp_path / "invalid").glob("*.bin"))) == 75
 
 
 def test_published_evidence_totals_match_the_generated_contract() -> None:

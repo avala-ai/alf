@@ -24,7 +24,7 @@ From [CONTRIBUTING.md](../../CONTRIBUTING.md):
       in a **separate private conformance package**
 - [ ] Readers and writers implemented against [`spec/format.md`](../../spec/format.md), with the
       stable refusal identifiers from the shared invalid corpus — a language does not invent one
-- [ ] `python3 tests/conformance/run.py --runner "<their runner>"` passes 117/117
+- [ ] `python3 tests/conformance/run.py --runner "<their runner>"` passes 120/120
 - [ ] For a writer: `python3 tests/conformance/encode_roundtrip.py --encoder "<theirs>"` passes 45/45.
       A self-round-trip is necessary but insufficient
 - [ ] `spec/support.md` updated from what those gates prove, using "untested" for code that exists

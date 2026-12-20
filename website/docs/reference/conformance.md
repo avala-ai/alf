@@ -7,7 +7,7 @@ The corpus lives in [`tests/conformance/`](https://github.com/avala-ai/alf/tree/
 
 ## What is in it
 
-**117 reader cases**: 45 valid channel/layout/transport variants and 72 invalid variants that each
+**120 reader cases**: 45 valid channel/layout/transport variants and 75 invalid variants that each
 break exactly one rule.
 
 The valid corpus covers every channel, both `.all` label layouts, both `.alp` geometry codecs, gzip

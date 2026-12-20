@@ -24,7 +24,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "data"
 DEFAULT_RUNNER = f"{sys.executable} {HERE / 'runners' / 'python_runner.py'}"
 ADVERTISED_VALID_CASES = 45
-ADVERTISED_TOTAL_CASES = 117
+ADVERTISED_TOTAL_CASES = 120
 
 sys.path.insert(0, str(HERE))
 from bounded_process import MAX_CAPTURE_BYTES, run_bounded
