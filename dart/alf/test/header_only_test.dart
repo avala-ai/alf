@@ -348,6 +348,26 @@ void main() {
       );
     });
 
+    test('a short completed header survives an unfinished member', () {
+      // readAlfHeader's partial-download contract applies below the 64 KiB
+      // probe too. One complete non-final stored block holds the envelope.
+      final raw = envelope(1, {'_total_points': 0}, const []);
+      final bytes = lowYieldGzip(raw, 0);
+      bytes[10] = 0; // Clear BFINAL, then withhold the next block and trailer.
+      final partial = Uint8List.sublistView(bytes, 0, bytes.length - 8);
+      expect(readAlfHeader(partial, channel: AlfChannel.alp).totalPoints, 0);
+      expect(
+        () => readAlf(partial, channel: AlfChannel.alp),
+        throwsA(
+          isA<AlfException>().having(
+            (e) => e.refusal,
+            'refusal',
+            'gzip-malformed',
+          ),
+        ),
+      );
+    });
+
     test('both readers refuse an input past the compressed ceiling', () {
       // The bound is on the INPUT, because bounding the output does not bound
       // the work: these blocks produce zero bytes each. Exercised through the
@@ -400,6 +420,39 @@ void main() {
         getCrc32(prefix),
         getCrc32(Uint8List.sublistView(source, 0, prefix.length)),
       );
+    });
+
+    test('a short prefix can stop inside a long run at its budget', () {
+      // decodeGzipPrefix must stop once it has atLeast bytes. Expanding this
+      // entire DEFLATE block before consulting the sink would exceed the cap.
+      final bytes = encodeDeterministicGzip(Uint8List(128 * 1024));
+      final prefix = decodeGzipPrefix(
+        bytes,
+        atLeast: 32,
+        maxDecompressedBytes: 32,
+      );
+      expect(prefix, Uint8List(32));
+      expect(prefix.buffer.lengthInBytes, lessThanOrEqualTo(32));
+    });
+
+    test('the backing allocation respects both readers’ output limit', () {
+      // The bounded gzip reader contract applies before allocating. A short
+      // view can conceal a larger buffer, especially past a doubling boundary.
+      for (final size in [0, 32769]) {
+        final raw = Uint8List(size);
+        final bytes = encodeDeterministicGzip(raw);
+        for (final decoded in [
+          decodeSingleGzipMember(bytes, maxDecompressedBytes: size),
+          decodeGzipPrefix(
+            bytes,
+            atLeast: size + 1,
+            maxDecompressedBytes: size,
+          ),
+        ]) {
+          expect(decoded, raw);
+          expect(decoded.buffer.lengthInBytes, lessThanOrEqualTo(size));
+        }
+      }
     });
 
     test('a malformed gzip header is refused, not silently truncated', () {

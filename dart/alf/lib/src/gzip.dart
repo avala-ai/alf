@@ -1,3 +1,4 @@
+import 'dart:math' show max, min;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -175,7 +176,7 @@ Uint8List decodeGzipPrefix(
   // Still capped: a prefix read is a bounded read, and the bound that matters
   // for a hostile file is the one on what a short request can be made to
   // allocate. `atLeast` is the target, `maxDecompressedBytes` is the ceiling.
-  final output = _PrefixOutput(atLeast, maxDecompressedBytes);
+  final output = _CappedMemoryOutput(maxDecompressedBytes, target: atLeast);
   try {
     _readMemberHeader(input, bytes);
     Inflate.stream(input, output: output);
@@ -192,72 +193,29 @@ Uint8List decodeGzipPrefix(
   return output.getBytes();
 }
 
-/// Accumulates until [target] bytes exist, then stops the inflater by throwing.
-final class _PrefixOutput extends OutputStream {
-  final int target;
-  final int limit;
-  final OutputMemoryStream _output = OutputMemoryStream();
-
-  _PrefixOutput(this.target, this.limit)
-    : super(byteOrder: ByteOrder.littleEndian);
-
-  @override
-  int get length => _output.length;
-
-  @override
-  Uint8List getBytes() => _output.getBytes();
-
-  void _afterWrite() {
-    if (_output.length > limit) {
-      throw AlfException(
-        'gzip-malformed',
-        'Compressed ALF expands past the $limit-byte decompressed limit',
-      );
-    }
-    if (_output.length >= target) throw const _EnoughBytes();
-  }
-
-  @override
-  void clear() => _output.clear();
-
-  @override
-  void flush() => _output.flush();
-
-  @override
-  void writeByte(int value) {
-    _output.writeByte(value);
-    _afterWrite();
-  }
-
-  @override
-  void writeBytes(List<int> bytes, {int? length}) {
-    _output.writeBytes(bytes, length: length ?? bytes.length);
-    _afterWrite();
-  }
-
-  @override
-  void writeStream(InputStream stream) {
-    _output.writeStream(stream);
-    _afterWrite();
-  }
-
-  @override
-  Uint8List subset(int start, [int? end]) => _output.subset(start, end);
-}
-
-/// Control flow, not a fault: [_PrefixOutput] has what it was asked for.
+/// Control flow for the prefix reader once its requested bytes are available.
 final class _EnoughBytes implements Exception {
   const _EnoughBytes();
 }
 
-final class _CappedMemoryOutput extends OutputStream {
+/// [Inflate.stream] writes directly to an [OutputMemoryStream]. Since archive
+/// 4.6, other sinks receive already inflated blocks, too late to enforce a cap
+/// or stop inside a block. [Inflate.lazy] rejects an unfinished member even
+/// when a complete header fits in the available part of a short probe.
+///
+/// Implement the memory stream interface and inherit [OutputStream]'s
+/// back-reference handling so each copy goes through our checked [writeBytes].
+final class _CappedMemoryOutput extends OutputStream
+    implements OutputMemoryStream {
   final int limit;
-  final OutputMemoryStream _output = OutputMemoryStream();
+  final int? target;
+  Uint8List _bytes = Uint8List(0);
 
-  _CappedMemoryOutput(this.limit) : super(byteOrder: ByteOrder.littleEndian);
+  _CappedMemoryOutput(this.limit, {this.target})
+    : super(byteOrder: ByteOrder.littleEndian);
 
   @override
-  int get length => _output.length;
+  int length = 0;
 
   void _reserve(int count) {
     if (count < 0 || length > limit - count) {
@@ -266,35 +224,58 @@ final class _CappedMemoryOutput extends OutputStream {
         'Compressed ALF expands past the $limit-byte decompressed limit',
       );
     }
+    final required = length + count;
+    if (required > _bytes.length) {
+      // Bound the backing allocation too, even when doubling for a single byte.
+      final next = _bytes.isEmpty ? 32 * 1024 : _bytes.length * 2;
+      final capacity = min(limit, max(required, next));
+      _bytes = Uint8List(capacity)..setRange(0, length, _bytes);
+    }
+  }
+
+  void _afterWrite() {
+    if (target != null && length >= target!) throw const _EnoughBytes();
   }
 
   @override
-  void clear() => _output.clear();
+  void clear() => length = 0;
 
   @override
-  void flush() => _output.flush();
+  void reset() => clear();
+
+  @override
+  void flush() {}
 
   @override
   void writeByte(int value) {
     _reserve(1);
-    _output.writeByte(value);
+    _bytes[length++] = value;
+    _afterWrite();
   }
 
   @override
   void writeBytes(List<int> bytes, {int? length}) {
     final count = length ?? bytes.length;
     _reserve(count);
-    _output.writeBytes(bytes, length: count);
+    _bytes.setRange(this.length, this.length + count, bytes);
+    this.length += count;
+    _afterWrite();
   }
 
   @override
   void writeStream(InputStream stream) {
-    _reserve(stream.length);
-    _output.writeStream(stream);
+    final count = stream.length;
+    _reserve(count);
+    _bytes.setRange(length, length + count, stream.toUint8List());
+    length += count;
+    _afterWrite();
   }
 
   @override
-  Uint8List subset(int start, [int? end]) => _output.subset(start, end);
+  Uint8List subset(int start, [int? end]) {
+    int offset(int index) => index < 0 ? length + index : index;
+    return Uint8List.sublistView(_bytes, offset(start), offset(end ?? length));
+  }
 }
 
 void _skipZeroTerminated(InputStream input, String field) {
