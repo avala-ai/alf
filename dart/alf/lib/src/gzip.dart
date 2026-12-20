@@ -222,7 +222,10 @@ final class _CappedMemoryOutput extends OutputStream
   @override
   int length = 0;
 
-  void _reserve(int count) {
+  int _reserve(int requested) {
+    // A stored block or back-reference can span the end of a prefix. Only
+    // commit the bytes we need. Full reads still account for every byte.
+    final count = target == null ? requested : min(requested, target! - length);
     if (count < 0 || length > limit - count) {
       throw AlfException(
         'gzip-malformed',
@@ -236,6 +239,7 @@ final class _CappedMemoryOutput extends OutputStream
       final capacity = min(limit, max(required, next));
       _bytes = Uint8List(capacity)..setRange(0, length, _bytes);
     }
+    return count;
   }
 
   void _afterWrite() {
@@ -260,8 +264,7 @@ final class _CappedMemoryOutput extends OutputStream
 
   @override
   void writeBytes(List<int> bytes, {int? length}) {
-    final count = length ?? bytes.length;
-    _reserve(count);
+    final count = _reserve(length ?? bytes.length);
     _bytes.setRange(this.length, this.length + count, bytes);
     this.length += count;
     _afterWrite();
@@ -269,8 +272,7 @@ final class _CappedMemoryOutput extends OutputStream
 
   @override
   void writeStream(InputStream stream) {
-    final count = stream.length;
-    _reserve(count);
+    final count = _reserve(stream.length);
     _bytes.setRange(length, length + count, stream.toUint8List());
     length += count;
     _afterWrite();

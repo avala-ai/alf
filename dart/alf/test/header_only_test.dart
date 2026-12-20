@@ -353,6 +353,7 @@ void main() {
     for (final lastBlock in [
       [0xfd], // Truncated dynamic Huffman table.
       [0x07], // Reserved block type.
+      [1, 0, 0, 0, 0], // Stored block with an invalid length complement.
     ]) {
       test('a correct trailer cannot repair invalid block $lastBlock', () {
         final raw = envelope(1, {'_total_points': 0}, const []);
@@ -400,6 +401,21 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('a prefix can end inside a stored block or a back-reference', () {
+      // A request within the budget must stop at its target even when
+      // DEFLATE emits a longer range in a single write.
+      final raw = Uint8List.fromList(List.generate(1024, (i) => i % 7));
+      for (final bytes in [
+        lowYieldGzip(raw, 0),
+        encodeDeterministicGzip(raw),
+      ]) {
+        expect(
+          decodeGzipPrefix(bytes, atLeast: 16, maxDecompressedBytes: 16),
+          raw.sublist(0, 16),
+        );
+      }
     });
 
     test('both readers refuse an input past the compressed ceiling', () {
