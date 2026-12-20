@@ -350,8 +350,12 @@ void main() {
 
     // RFC 1951 §3.2.3 requires the final block to complete before the
     // RFC 1952 trailer. The header-only API can stop at the first block.
+    // Empty dynamic block with legal HLIT and HDIST. The code lengths for
+    // symbols 18 and 1 are both one bit. Cutting at byte 8 interrupts HCLEN's
+    // table before the inflater reaches the end-of-block code.
+    const dynamicEnd = [5, 192, 129, 0, 0, 0, 0, 0, 144, 255, 107, 0];
     for (final lastBlock in [
-      [0xfd], // Truncated dynamic Huffman table.
+      dynamicEnd.sublist(0, 8),
       [0x07], // Reserved block type.
       [1, 0, 0, 0, 0], // Stored block with an invalid length complement.
     ]) {
@@ -365,9 +369,14 @@ void main() {
           ...stored.sublist(end),
         ]);
 
-        final valid = finishWith([1, 0, 0, 255, 255]); // Empty final block.
-        expect(decodeSingleGzipMember(valid), raw);
-        expect(readAlf(valid, channel: AlfChannel.alp).totalPoints, 0);
+        for (final complete in [
+          [1, 0, 0, 255, 255], // Empty stored block.
+          dynamicEnd,
+        ]) {
+          final valid = finishWith(complete);
+          expect(decodeSingleGzipMember(valid), raw);
+          expect(readAlf(valid, channel: AlfChannel.alp).totalPoints, 0);
+        }
 
         final broken = finishWith(lastBlock);
         final malformed = throwsA(

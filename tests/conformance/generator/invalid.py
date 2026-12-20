@@ -704,7 +704,8 @@ CASES: list[InvalidCase] = [
         refusal="gzip-malformed",
         why="An incomplete final Huffman table leaves the compressed stream unfinished despite a matching payload trailer.",
         extension="alp",
-        build=lambda: _gzip_with_bad_final_block(b"\xfd"),
+        # Cut an empty dynamic block inside its code-length table, after valid HLIT, HDIST and HCLEN.
+        build=lambda: _gzip_with_bad_final_block(bytes.fromhex("05 c0 81 00 00 00 00 00 90 ff 6b 00")[:8]),
     ),
     InvalidCase(
         name="gzip-corrupt-crc",
