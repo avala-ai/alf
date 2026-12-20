@@ -337,7 +337,7 @@ jobs:
           python-version: "3.12"
       - uses: dart-lang/setup-dart@v1
         with:
-          sdk: "3.13.3"
+          sdk: "3.14.3"
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
