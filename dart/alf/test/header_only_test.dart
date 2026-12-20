@@ -476,11 +476,16 @@ void main() {
       // decodeGzipPrefix must stop once it has atLeast bytes. Expanding this
       // entire DEFLATE block before consulting the sink would exceed the cap.
       final bytes = encodeDeterministicGzip(Uint8List(128 * 1024));
+      int? consumed;
       final prefix = decodeGzipPrefix(
         bytes,
         atLeast: 32,
         maxDecompressedBytes: 32,
+        onInputConsumed: (position) => consumed = position,
       );
+      // A sink that clips already buffered output passes a length check
+      // while still decoding the entire block up to the eight-byte trailer.
+      expect(consumed, lessThan(bytes.length - 8));
       expect(prefix, Uint8List(32));
       expect(prefix.buffer.lengthInBytes, lessThanOrEqualTo(32));
     });

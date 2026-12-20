@@ -149,10 +149,13 @@ void _readMemberHeader(InputMemoryStream input, Uint8List bytes) {
 ///
 /// Returns fewer than [atLeast] bytes when the member itself is shorter, which
 /// is not an error here — the envelope parser is what decides whether what came
-/// back is a whole header.
+/// back is a whole header. [onInputConsumed] observes the compressed cursor
+/// on a successful read so the work bound can be checked independently of
+/// the returned output length.
 Uint8List decodeGzipPrefix(
   Uint8List bytes, {
   required int atLeast,
+  void Function(int)? onInputConsumed,
   int maxDecompressedBytes = maxAlfEnvelopeBytes,
 }) {
   if (atLeast < 0) {
@@ -160,7 +163,10 @@ Uint8List decodeGzipPrefix(
   }
   // Asking for nothing gets nothing. The stop condition is checked AFTER a
   // write, so without this a zero-byte request would still inflate one block.
-  if (atLeast == 0) return Uint8List(0);
+  if (atLeast == 0) {
+    onInputConsumed?.call(0);
+    return Uint8List(0);
+  }
   // The SAME compressed-input ceiling the full decoder applies, and for a
   // reason specific to this function: bounding a prefix read's OUTPUT does not
   // bound its work. DEFLATE can emit nothing at all for arbitrarily much input
@@ -195,6 +201,7 @@ Uint8List decodeGzipPrefix(
   } catch (error) {
     throw AlfException('gzip-malformed', 'Corrupt gzip stream: $error');
   }
+  onInputConsumed?.call(input.position);
   return output.getBytes();
 }
 

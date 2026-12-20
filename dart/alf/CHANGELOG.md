@@ -6,7 +6,7 @@
   public library, so byte-oriented consumers can reuse the strict, bounded
   single-member gzip decoder.
 
-- Support `archive` `^4.6.0`, including 4.7.1. Both readers bound the output
+- Require `archive` `^4.7.1` for web builds. Both readers bound the output
   as it inflates. Full reads require a complete final DEFLATE block, even
   when the trailer matches. Header reads can still stop before that block.
 

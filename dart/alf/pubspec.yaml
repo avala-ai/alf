@@ -15,8 +15,8 @@ environment:
   sdk: ^3.9.0
 
 dependencies:
-  # Earlier versions accept a wrong NLEN on an empty stored DEFLATE block.
-  archive: ^4.6.0
+  # 4.7.0 fails web builds with --no-deprecated-js-interop.
+  archive: ^4.7.1
 
 dev_dependencies:
   lints: ^6.1.0
