@@ -348,6 +348,40 @@ void main() {
       );
     });
 
+    // RFC 1951 §3.2.3 requires the final block to complete before the
+    // RFC 1952 trailer. The header-only API can stop at the first block.
+    for (final lastBlock in [
+      [0xfd], // Truncated dynamic Huffman table.
+      [0x07], // Reserved block type.
+    ]) {
+      test('a correct trailer cannot repair invalid block $lastBlock', () {
+        final raw = envelope(1, {'_total_points': 0}, const []);
+        final stored = lowYieldGzip(raw, 0)..[10] = 0; // Clear BFINAL.
+        final end = stored.length - 8;
+        Uint8List finishWith(List<int> block) => Uint8List.fromList([
+          ...stored.sublist(0, end),
+          ...block,
+          ...stored.sublist(end),
+        ]);
+
+        final valid = finishWith([1, 0, 0, 255, 255]); // Empty final block.
+        expect(decodeSingleGzipMember(valid), raw);
+        expect(readAlf(valid, channel: AlfChannel.alp).totalPoints, 0);
+
+        final broken = finishWith(lastBlock);
+        final malformed = throwsA(
+          isA<AlfException>().having(
+            (e) => e.refusal,
+            'refusal',
+            'gzip-malformed',
+          ),
+        );
+        expect(readAlfHeader(broken, channel: AlfChannel.alp).totalPoints, 0);
+        expect(() => readAlf(broken, channel: AlfChannel.alp), malformed);
+        expect(() => decodeSingleGzipMember(broken), malformed);
+      });
+    }
+
     test('a short completed header survives an unfinished member', () {
       // readAlfHeader's partial-download contract applies below the 64 KiB
       // probe too. One complete non-final stored block holds the envelope.

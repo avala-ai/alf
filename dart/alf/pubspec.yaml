@@ -15,7 +15,7 @@ environment:
   sdk: ^3.9.0
 
 dependencies:
-  archive: ^4.0.7
+  archive: ^4.5.2
 
 dev_dependencies:
   lints: ^6.1.0

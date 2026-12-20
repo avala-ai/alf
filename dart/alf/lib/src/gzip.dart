@@ -38,7 +38,12 @@ Uint8List decodeSingleGzipMember(
   final output = _CappedMemoryOutput(maxDecompressedBytes);
   try {
     _readMemberHeader(input, bytes);
-    Inflate.stream(input, output: output);
+    // Inflate.stream may stop at a damaged block without throwing. For a
+    // full read, require a complete final block before trusting the trailer.
+    final inflater = Inflate.lazy(input, output: output);
+    while (inflater.inflateBlock()) {
+      // Each call writes a block directly to the capped output.
+    }
     if (input.length < 8) {
       throw const AlfException('gzip-malformed', 'Truncated gzip trailer');
     }
