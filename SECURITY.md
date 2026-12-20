@@ -52,7 +52,7 @@ Any implementation claiming conformance is expected to:
 
 ## How that is checked
 
-The invalid corpus in `tests/conformance/` is 72 cases that each break exactly one rule and name the
+The invalid corpus in `tests/conformance/` is 75 cases that each break exactly one rule and name the
 refusal a conforming reader must produce. Several exist specifically for the resource-exhaustion
 routes above: `header-too-large`, `header-nesting-too-deep`, `total-points-hostile-positive-exponent`,
 `total-points-hostile-negative-exponent`, `multiple-gzip-members`.

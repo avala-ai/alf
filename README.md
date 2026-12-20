@@ -24,7 +24,7 @@ lidar-specific: photogrammetry, RGBD and aerial tiles use the same channels.
   point (v3, opt-in), with up to 82× less quantization error for the same bytes.
 - **Header-only reads.** Scanning a directory of gigabyte frames costs kilobytes per frame.
 - **One specification, four implementations, one shared conformance corpus** — Python, Dart,
-  TypeScript and Rust are graded against the same 117 cases.
+  TypeScript and Rust are graded against the same 120 cases.
 
 ## Channels
 
@@ -206,10 +206,10 @@ compatible implementation and pass its integration tests.
 
 | Implementation                 | v1  | v2 labels | v3 geometry | Verification                                                                             |
 | ------------------------------ | --- | --------- | ----------- | ---------------------------------------------------------------------------------------- |
-| Python (`python/`)             | ✅  | ✅        | ✅          | 117/117 conformance cases + unit/regression tests                                        |
-| Dart (`dart/alf/`)             | ✅  | ✅        | ✅          | 117/117 conformance cases + package unit/regression tests; pure Dart VM + web/Wasm codec |
-| TypeScript (`typescript/alf/`) | ✅  | ✅        | ✅          | 117/117 conformance cases + package unit/regression tests; browser/Node-compatible ESM   |
-| Rust (`rust/alf/`)             | ✅  | ✅        | ✅          | 117/117 conformance cases + panic-safety suite; executed Wasm count and geometry checks  |
+| Python (`python/`)             | ✅  | ✅        | ✅          | 120/120 conformance cases + unit/regression tests                                        |
+| Dart (`dart/alf/`)             | ✅  | ✅        | ✅          | 120/120 conformance cases + package unit/regression tests; pure Dart VM + web/Wasm codec |
+| TypeScript (`typescript/alf/`) | ✅  | ✅        | ✅          | 120/120 conformance cases + package unit/regression tests; browser/Node-compatible ESM   |
+| Rust (`rust/alf/`)             | ✅  | ✅        | ✅          | 120/120 conformance cases + panic-safety suite; executed Wasm count and geometry checks  |
 
 These checks establish SDK support, not deployment readiness. Each adopter maintains its own
 consumer and producer inventory, including any raw-buffer or precompiled WebAssembly path.
@@ -245,7 +245,7 @@ and all four SDKs are under the same licence.
 
 [ci-badge]: https://github.com/avala-ai/alf/actions/workflows/ci.yml/badge.svg
 [ci]: https://github.com/avala-ai/alf/actions/workflows/ci.yml
-[conformance-badge]: https://img.shields.io/badge/conformance-117%2F117%20%C3%97%204%20languages-brightgreen
+[conformance-badge]: https://img.shields.io/badge/conformance-120%2F120%20%C3%97%204%20languages-brightgreen
 [conformance]: https://alf.dev/reference/conformance
 [license-badge]: https://img.shields.io/badge/license-Apache--2.0-blue
 [license]: LICENSE

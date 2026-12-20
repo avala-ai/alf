@@ -162,10 +162,10 @@ points that matched no camera or were out of view. Only indexes beyond it are re
 
 ## Transport
 
-| Identifier              | What goes wrong if a reader accepts it                                                                                                                                                                                                                            |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gzip-malformed`        | A trailer CRC mismatch proves the decompressed ALF bytes are corrupt even when the deflate stream itself decodes. A member carrying `FHCRC` explicitly authenticates its gzip header, so accepting a mismatched checksum treats marked corruption as valid input. |
-| `multiple-gzip-members` | Concatenated members decode into one byte run, so the second file's envelope becomes the first one's payload.                                                                                                                                                     |
+| Identifier              | What goes wrong if a reader accepts it                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gzip-malformed`        | A broken final DEFLATE block can leave the payload and trailer intact. A bad trailer CRC indicates corrupt data. When the member carries `FHCRC`, an incorrect header checksum also signals corruption. |
+| `multiple-gzip-members` | Concatenated members decode into one byte run, so the second file's envelope becomes the first one's payload.                                                                                           |
 
 ## Identifiers outside the corpus
 

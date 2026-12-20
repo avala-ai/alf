@@ -90,6 +90,15 @@ def _gzip_with_corrupt_crc(payload: bytes) -> bytes:
     return bytes(encoded)
 
 
+def _gzip_with_bad_final_block(block: bytes) -> bytes:
+    """Append a broken final block after every ALF byte and before a correct trailer."""
+    raw = _envelope(1, {"_total_points": 0}, b"")
+    # RFC 1951 §3.2.4, one non-final stored block. The trailer still matches
+    # if a reader stops when the inflater has emitted its last payload byte.
+    stored = struct.pack("<BHH", 0, len(raw), len(raw) ^ 0xFFFF) + raw
+    return bytes.fromhex("1f8b08000000000000ff") + stored + block + struct.pack("<II", zlib.crc32(raw), len(raw))
+
+
 def _gzip_with_header_crc(payload: bytes, *, corrupt: bool) -> bytes:
     """Add RFC 1952 FHCRC, optionally changing only its stored value."""
     encoded = bytearray(_gzip(payload))
@@ -675,6 +684,28 @@ CASES: list[InvalidCase] = [
         # The determinism gate caught it the first time it ran, which is the
         # entire reason that gate exists.
         build=lambda: _gzip(_envelope(1, {}, bytes([1, 2]))) + _gzip(_envelope(1, {}, bytes([3, 4]))),
+    ),
+    InvalidCase(
+        name="gzip-reserved-final-block",
+        refusal="gzip-malformed",
+        why="A reader that stops after emitting the ALF bytes can miss a reserved final block because the trailer still matches.",
+        extension="alp",
+        build=lambda: _gzip_with_bad_final_block(b"\x07"),
+    ),
+    InvalidCase(
+        name="gzip-bad-final-stored-length",
+        refusal="gzip-malformed",
+        why="Ignoring the length complement on an empty final block hides corruption from the payload CRC.",
+        extension="alp",
+        build=lambda: _gzip_with_bad_final_block(b"\x01\x00\x00\x00\x00"),
+    ),
+    InvalidCase(
+        name="gzip-truncated-final-table",
+        refusal="gzip-malformed",
+        why="An incomplete final Huffman table leaves the compressed stream unfinished despite a matching payload trailer.",
+        extension="alp",
+        # Cut an empty dynamic block inside its code-length table, after valid HLIT, HDIST and HCLEN.
+        build=lambda: _gzip_with_bad_final_block(bytes.fromhex("05 c0 81 00 00 00 00 00 90 ff 6b 00")[:8]),
     ),
     InvalidCase(
         name="gzip-corrupt-crc",

@@ -6,8 +6,9 @@
   public library, so byte-oriented consumers can reuse the strict, bounded
   single-member gzip decoder.
 
-- Require `archive` `>=4.0.7 <4.6.0`. Later versions buffer inflate output
-  before the sink sees it, which defeats the bounded prefix inflater.
+- Require `archive` `^4.7.1` for web builds. Both readers bound the output
+  as it inflates. Full reads require a complete final DEFLATE block, even
+  when the trailer matches. Header reads can still stop before that block.
 
 - Preserve exact counts beyond signed 64-bit range. `totalPoints` and
   `sourceTotalPoints` return `num`; native-sized counts still return `int`, and

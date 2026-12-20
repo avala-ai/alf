@@ -1,0 +1,4 @@
+{
+  "refused": "gzip-malformed",
+  "why": "Ignoring the length complement on an empty final block hides corruption from the payload CRC."
+}

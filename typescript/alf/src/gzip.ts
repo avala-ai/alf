@@ -123,7 +123,7 @@ function decodeSymbol(reader: BitReader, table: HuffmanTable): number {
     const symbol = table.byLength[length]?.get(code);
     if (symbol !== undefined) return symbol;
   }
-  refuse('gzip-invalid', 'Invalid DEFLATE Huffman code');
+  refuse('gzip-malformed', 'Invalid DEFLATE Huffman code');
 }
 
 const FIXED_LITERAL_LENGTHS = Array.from({ length: 288 }, (_, symbol) =>
@@ -220,6 +220,8 @@ export function gzipMemberBoundaryWalkCount(): number {
 }
 
 function firstGzipMemberEnd(bytes: Uint8Array): number {
+  // ALF §2 classifies corrupt blocks inside one gzip member as gzip-malformed.
+  // The boundary walk can detect them before the inflater checks the trailer.
   // Full-member contract only (`gunzip` needs the trailer and the
   // concatenated-member check). `gunzipPrefix` must not call this: the walk
   // Huffman-decodes every DEFLATE symbol, which is the payload cost a header
@@ -238,7 +240,7 @@ function firstGzipMemberEnd(bytes: Uint8Array): number {
       reader.alignByte();
       const length = reader.read(16);
       const complement = reader.read(16);
-      if (((length ^ 0xffff) & 0xffff) !== complement) refuse('gzip-invalid', 'Invalid stored DEFLATE block length');
+      if (((length ^ 0xffff) & 0xffff) !== complement) refuse('gzip-malformed', 'Invalid stored DEFLATE block length');
       reader.skipBytes(length);
     } else if (type === 1) {
       skipCompressedBlock(reader, FIXED_LITERAL_TABLE, FIXED_DISTANCE_TABLE);
@@ -246,7 +248,7 @@ function firstGzipMemberEnd(bytes: Uint8Array): number {
       const [literal, distance] = dynamicTables(reader, huffmanCache);
       skipCompressedBlock(reader, literal, distance);
     } else {
-      refuse('gzip-invalid', 'Reserved DEFLATE block type');
+      refuse('gzip-malformed', 'Reserved DEFLATE block type');
     }
   }
   reader.alignByte();

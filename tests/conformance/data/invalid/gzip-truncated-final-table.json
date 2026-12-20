@@ -1,0 +1,4 @@
+{
+  "refused": "gzip-malformed",
+  "why": "An incomplete final Huffman table leaves the compressed stream unfinished despite a matching payload trailer."
+}
